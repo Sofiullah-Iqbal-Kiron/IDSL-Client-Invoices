@@ -1,0 +1,38 @@
+[project]
+name = "idsl-client-invoices"
+version = "1.0.0"
+description = "Reusable A4 print-compatible official BDT invoice generator for Isaac Digital Solution Lab (IDSL) built with ReportLab."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [
+  { name = "MD. Kazi Iqbal Hossen", email = "mdkaziiqbalhossen.official@gmail.com" },
+]
+dependencies = [
+  "reportlab>=4.2.5",
+  "svglib>=1.5.1",
+  "pillow>=10.4.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.8.0",
+]
+
+[project.scripts]
+idsl-invoice = "src.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

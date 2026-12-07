@@ -1,0 +1,15 @@
+{
+  "payment": {
+    "redacted": false,
+    "mfsProviders": "bKash / Nagad / Rocket",
+    "mfsNumber": "01XXXXXXXXX",
+    "bank": {
+      "bankName": "Your Bank Name",
+      "accountName": "ACCOUNT HOLDER NAME",
+      "accountNumber": "0000000000000",
+      "branchDistrict": "DISTRICT NAME",
+      "branchName": "BRANCH NAME",
+      "routingNumber": "000000000"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+# Python & uv virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Private IDSL billing secrets (TIN, Bank A/C, Routing, MFS)
+config/issuer.private.json
+config/*.private.json
+*.private.json
+.env
+.env.*
+
+# Real client folders, billing specs, and generated PDFs
+outs/
+clients/
+output/
+private/
+
+# Ignore all generated PDFs by default except the redacted public demos
+*.pdf
+!examples/**/*.pdf
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

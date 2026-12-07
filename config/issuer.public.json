@@ -1,0 +1,33 @@
+{
+  "brand": {
+    "shortName": "IDSL",
+    "fullName": "Isaac Digital Solution Lab",
+    "tagline": "let’s fix your issues together",
+    "location": "Tekerhati, Kamrangirchar, Dhaka 1211, Bangladesh",
+    "cityCountry": "Dhaka, Bangladesh"
+  },
+  "contact": {
+    "website": "https://idsl.com.bd",
+    "websiteDisplay": "idsl.com.bd",
+    "email": "mdkaziiqbalhossen.official@gmail.com",
+    "phone": "+880 1521-359243",
+    "phoneWhatsApp": "+880 1521-359243 (WhatsApp Business)"
+  },
+  "signatory": {
+    "name": "MD. Kazi Iqbal Hossen",
+    "role": "Founder & Janitor"
+  },
+  "payment": {
+    "redacted": true,
+    "mfsProviders": "bKash / Nagad / Rocket",
+    "mfsNumber": "Provided on official invoice",
+    "bank": {
+      "bankName": "Provided on official invoice",
+      "accountName": "Isaac Digital Solution Lab",
+      "accountNumber": "Provided on official invoice",
+      "branchDistrict": "Dhaka",
+      "branchName": "Dhaka",
+      "routingNumber": "Provided on official invoice"
+    }
+  }
+}

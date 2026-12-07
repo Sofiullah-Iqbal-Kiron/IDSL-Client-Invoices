@@ -1,0 +1,56 @@
+{
+  "invoiceNumber": "INV-2026-DEMO",
+  "issueDate": "07 Dec 2026",
+  "dueDate": "14 Dec 2026",
+  "paymentTerms": "Net 7",
+  "paid": false,
+  "paidDate": "",
+  "billingPeriod": "November 2026",
+  "project": "Commerce Platform Retainer & Cloud Ops",
+  "poNumber": "PO-DCV-2026-11",
+  "items": [
+    {
+      "section": "01 · Software Engineering & Automation",
+      "category": "Full-Stack Engineering",
+      "title": "Merchant Dashboard & Order Reconciliation Module",
+      "description": "Milestone delivery covering automated COD settlement exports, role-based access controls, and performance optimization.",
+      "details": [
+        "Next.js merchant portal settlement ledger & CSV/PDF export pipeline",
+        "Django REST API webhook hardening and automated retry queue"
+      ],
+      "period": "Milestone 2",
+      "quantity": 1,
+      "unitPrice": 45000.00
+    },
+    {
+      "section": "01 · Software Engineering & Automation",
+      "category": "Business Automation",
+      "title": "WhatsApp & SMS Dispatch Notification Workflow",
+      "description": "Automated order status triggers, delivery OTP routing, and exception alerting.",
+      "period": "Nov 2026",
+      "quantity": 1,
+      "unitPrice": 12500.00
+    },
+    {
+      "section": "02 · Cloud Infrastructure & Managed Care",
+      "category": "Cloud Hosting",
+      "title": "Production Application Server, Managed DB & Object Storage",
+      "description": "Pass-through monthly cloud infrastructure usage (01 Nov – 30 Nov 2026).",
+      "period": "Nov 2026",
+      "quantity": 1,
+      "unitPrice": 4850.00
+    },
+    {
+      "section": "02 · Cloud Infrastructure & Managed Care",
+      "category": "IT & DevOps Support",
+      "title": "On-Call Monitoring, Backups & Incident Support",
+      "description": "Automated daily PostgreSQL snapshots, uptime alerts, and priority engineering response.",
+      "period": "Monthly",
+      "quantity": 1,
+      "unitPrice": 6000.00
+    }
+  ],
+  "discount": 1500.00,
+  "vatPercent": 0.0,
+  "notes": "Please quote Invoice INV-2026-DEMO in your bank or MFS transfer reference and share the receipt via WhatsApp (+880 1521-359243) or email."
+}

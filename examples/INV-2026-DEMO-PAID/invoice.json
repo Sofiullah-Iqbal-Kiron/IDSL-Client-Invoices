@@ -1,0 +1,32 @@
+{
+  "invoiceNumber": "INV-2026-DEMO-PAID",
+  "issueDate": "07 Dec 2026",
+  "dueDate": "14 Dec 2026",
+  "paymentTerms": "Net 7",
+  "paid": true,
+  "paidDate": "10 Dec 2026",
+  "billingPeriod": "November 2026",
+  "project": "Production Cloud & Infrastructure Hosting",
+  "poNumber": "PO-DCV-2026-11",
+  "items": [
+    {
+      "category": "Cloud Infrastructure",
+      "title": "Production Server, Managed DB & Object Storage — November 2026",
+      "description": "Monthly cloud application server, managed PostgreSQL instance, automated daily backups, and S3-compatible object storage (01 Nov – 30 Nov 2026).",
+      "period": "Nov 2026",
+      "quantity": 1,
+      "unitPrice": 4850.00
+    },
+    {
+      "category": "IT & DevOps Support",
+      "title": "Uptime Monitoring & Priority Incident Care",
+      "description": "24/7 health alerting, SSL renewal checks, and hands-on Dhaka engineering support.",
+      "period": "Nov 2026",
+      "quantity": 1,
+      "unitPrice": 3500.00
+    }
+  ],
+  "discount": 0.00,
+  "vatPercent": 0.0,
+  "notes": "Payment received in full on 10 Dec 2026. This copy serves as your official paid receipt from Isaac Digital Solution Lab."
+}

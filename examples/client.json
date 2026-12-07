@@ -1,0 +1,12 @@
+{
+  "id": "demo-client",
+  "name": "Dhaka Commerce Ventures Ltd.",
+  "attention": "Accounts & Operations Department",
+  "addressLines": [
+    "House 24, Road 11, Banani",
+    "Dhaka 1213, Bangladesh"
+  ],
+  "phone": "+880 1700-000000",
+  "email": "accounts@example.com.bd",
+  "website": "example.com.bd"
+}
