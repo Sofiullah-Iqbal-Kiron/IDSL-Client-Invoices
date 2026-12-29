@@ -1,31 +1,80 @@
 """Invoice and client data models with validation and totals calculation."""
+
 from __future__ import annotations
 
 import json
-import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from .config import deep_merge
 from .currency import bdt_to_words, to_decimal
+from .numbering import invoice_filename
+
+_PRIVATE_FIELDS = {
+    "cost",
+    "costs",
+    "costitems",
+    "actualcost",
+    "actualcosts",
+    "idslcost",
+    "idslcosts",
+    "unitcost",
+    "totalcost",
+    "privatecosts",
+    "expenses",
+    "profit",
+    "profits",
+    "profitmargin",
+    "billedprofit",
+    "collectedprofit",
+    "billedmargin",
+    "collectedmargin",
+    "margin",
+}
 
 
-def _parse_decimal(value: object, *, field_name: str) -> Decimal:
+def validate_client_fields(data: object) -> None:
+    """Reject internal ledger fields before copying input into client files or CLI output."""
+    if isinstance(data, list):
+        for value in data:
+            validate_client_fields(value)
+    elif isinstance(data, dict):
+        for key, value in data.items():
+            normalized = key.casefold().replace("_", "").replace("-", "").replace(" ", "")
+            if normalized in _PRIVATE_FIELDS:
+                raise ValueError("Keep private costs and profit in the IDSL cost ledger.")
+            validate_client_fields(value)
+
+
+def parse_decimal(value: object, *, field_name: str) -> Decimal:
+    """Parse a quantity or percentage without rounding it to a currency precision."""
     try:
         dec = Decimal(str(value))
     except (InvalidOperation, ValueError) as exc:
         raise ValueError(f"Invalid numeric value for '{field_name}': {value!r}") from exc
     if not dec.is_finite():
         raise ValueError(f"Non-finite numeric value for '{field_name}': {value!r}")
+    if dec.adjusted() > 14 or dec.adjusted() < -12:
+        raise ValueError(f"'{field_name}' is outside the supported range.")
     return dec
 
 
 def _require_str(raw: dict, key: str) -> str:
-    val = str(raw.get(key, "")).strip()
-    if not val:
+    val = raw.get(key)
+    if not isinstance(val, str) or not val.strip():
         raise ValueError(f"Invoice spec requires a non-empty '{key}'.")
-    return val
+    return val.strip()
+
+
+def _validate_text_fields(data: dict, names: tuple[str, ...], lines: str | None = None) -> None:
+    for key in names:
+        if key in data and not isinstance(data[key], str):
+            raise TypeError(f"'{key}' must be text.")
+    if lines and lines in data:
+        values = data[lines]
+        if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
+            raise TypeError(f"'{lines}' must be an array of strings.")
 
 
 @dataclass(frozen=True)
@@ -40,6 +89,12 @@ class ClientProfile:
 
     @classmethod
     def from_dict(cls, data: dict) -> ClientProfile:
+        if not isinstance(data, dict):
+            raise TypeError("Expected a client JSON object.")
+        validate_client_fields(data)
+        _validate_text_fields(
+            data, ("name", "attention", "phone", "phoneWhatsApp", "email", "website", "taxId"), "addressLines"
+        )
         name = str(data.get("name", "")).strip()
         if not name:
             raise ValueError("Client profile requires a non-empty 'name'.")
@@ -85,6 +140,11 @@ class InvoiceItem:
 
     @classmethod
     def from_dict(cls, data: dict) -> InvoiceItem:
+        if not isinstance(data, dict):
+            raise TypeError("Each invoice item must be an object.")
+        _validate_text_fields(
+            data, ("title", "period", "unit", "category", "section", "description"), "details"
+        )
         title = str(data.get("title", "")).strip()
         if not title:
             raise ValueError("Every invoice item requires a non-empty 'title'.")
@@ -92,7 +152,7 @@ class InvoiceItem:
         return cls(
             title=title,
             unit_price=to_decimal(data.get("unitPrice", 0), field_name="unitPrice"),
-            quantity=_parse_decimal(data.get("quantity", 1), field_name="quantity"),
+            quantity=parse_decimal(data.get("quantity", 1), field_name="quantity"),
             period_or_unit=period,
             category=str(data.get("category", "")).strip(),
             section=str(data.get("section", "")).strip(),
@@ -134,6 +194,7 @@ class InvoiceSpec:
     paid_amount: Decimal = Decimal("0.00")
     notes: str = ""
     amount_in_words_override: str = ""
+    discount_label: str = ""
     totals: InvoiceTotals = field(init=False)
 
     @property
@@ -142,8 +203,7 @@ class InvoiceSpec:
 
     @property
     def safe_filename(self) -> str:
-        cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", self.invoice_number).strip("-")
-        return cleaned or "invoice"
+        return invoice_filename(self.invoice_number) or "invoice"
 
     def __post_init__(self) -> None:
         if not self.invoice_number:
@@ -188,9 +248,17 @@ class InvoiceSpec:
             taxable = subtotal - discount
             vat_amount = to_decimal(taxable * self.vat_percent / Decimal(100))
             grand_total = to_decimal(taxable + vat_amount)
-        paid = to_decimal(self.paid_amount)
+        if self.paid_amount > grand_total:
+            raise ValueError("Amount received exceeds the invoice total.")
+        if self.is_paid and self.paid_amount not in (0, grand_total):
+            raise ValueError("A paid invoice must have its total fully settled.")
+        if self.paid_amount and self.paid_amount == grand_total and not self.is_paid:
+            object.__setattr__(self, "paid", True)
+            object.__setattr__(self, "status", "Paid")
+        # Legacy paid receipts often only have a paid flag.
+        paid = grand_total if self.is_paid else to_decimal(self.paid_amount)
         balance_due = to_decimal(max(Decimal("0.00"), grand_total - paid))
-        words_target = balance_due if paid > 0 else grand_total
+        words_target = grand_total if self.is_paid or paid == 0 else balance_due
         words = self.amount_in_words_override or bdt_to_words(words_target)
         object.__setattr__(
             self,
@@ -216,12 +284,42 @@ class InvoiceSpec:
             if candidate.exists():
                 client_data = json.loads(candidate.read_text(encoding="utf-8"))
                 break
+        return cls.from_dict(raw, client_data)
+
+    @classmethod
+    def from_dict(cls, raw: dict, client_data: dict) -> InvoiceSpec:
+        if not isinstance(raw, dict):
+            raise TypeError("Expected an invoice JSON object.")
+        validate_client_fields(raw)
+        if not isinstance(client_data, dict) or not isinstance(raw.get("client", {}), dict):
+            raise TypeError("Expected a client JSON object.")
+        if not isinstance(raw.get("items", []), list):
+            raise TypeError("Expected an array of invoice items.")
+        _validate_text_fields(
+            raw,
+            (
+                "project",
+                "paidDate",
+                "paymentTerms",
+                "billingPeriod",
+                "poNumber",
+                "notes",
+                "amountInWords",
+                "discountLabel",
+                "status",
+            ),
+        )
+        for flag in ("matchVat", "redacted"):
+            if flag in raw and not isinstance(raw[flag], bool):
+                raise TypeError(f"'{flag}' must be a boolean.")
         if isinstance(raw.get("client"), dict):
             client_data = deep_merge(client_data, raw["client"])
 
         raw_paid = raw.get("paid", False)
         if not isinstance(raw_paid, bool):
-            raise TypeError(f"Invoice '{raw.get('invoiceNumber', '')}': 'paid' must be a boolean (true/false).")
+            raise TypeError(
+                f"Invoice '{raw.get('invoiceNumber', '')}': 'paid' must be a boolean (true/false)."
+            )
         status_str = str(raw.get("status", "Paid" if raw_paid else "Unpaid")).strip()
 
         raw_after_vat = raw.get("discountAfterVat", False)
@@ -230,7 +328,7 @@ class InvoiceSpec:
                 f"Invoice '{raw.get('invoiceNumber', '')}': 'discountAfterVat' must be a boolean (true/false)."
             )
 
-        return cls(
+        spec = cls(
             invoice_number=_require_str(raw, "invoiceNumber"),
             issue_date=_require_str(raw, "issueDate"),
             due_date=_require_str(raw, "dueDate"),
@@ -243,11 +341,17 @@ class InvoiceSpec:
             billing_period=str(raw.get("billingPeriod", "")).strip(),
             project=str(raw.get("project", "")).strip(),
             po_number=str(raw.get("poNumber", "")).strip(),
-            discount=to_decimal(raw.get("discount", 0), field_name="discount"),
-            discount_percent=_parse_decimal(raw.get("discountPercent", 0), field_name="discountPercent"),
+            discount=to_decimal(0 if raw.get("matchVat") else raw.get("discount", 0), field_name="discount"),
+            discount_percent=parse_decimal(raw.get("discountPercent", 0), field_name="discountPercent"),
             discount_after_vat=raw_after_vat,
-            vat_percent=_parse_decimal(raw.get("vatPercent", 0), field_name="vatPercent"),
+            vat_percent=parse_decimal(raw.get("vatPercent", 0), field_name="vatPercent"),
             paid_amount=to_decimal(raw.get("paidAmount", 0), field_name="paidAmount"),
             notes=str(raw.get("notes", "")).strip(),
             amount_in_words_override=str(raw.get("amountInWords", "")).strip(),
+            discount_label=str(raw.get("discountLabel") or "").strip(),
         )
+        if raw.get("matchVat"):
+            if not spec.discount_after_vat or spec.discount_percent:
+                raise ValueError("Match VAT requires a fixed discount after VAT.")
+            spec = replace(spec, discount=spec.totals.vat_amount)
+        return spec

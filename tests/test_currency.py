@@ -1,9 +1,10 @@
 """Tests for BDT currency formatting and amount-in-words conversion."""
+
 from __future__ import annotations
 
 import pytest
 
-from src.currency import bdt_to_words, format_bdt, to_decimal
+from idsl_invoices.currency import bdt_to_words, format_bdt, to_decimal
 
 
 def test_format_bdt_standard_and_negative() -> None:

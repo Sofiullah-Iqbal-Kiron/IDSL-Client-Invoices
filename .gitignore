@@ -14,16 +14,24 @@ config/*.private.json
 *.private.json
 .env
 .env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Real client folders, billing specs, and generated PDFs
 outs/
 clients/
 output/
 private/
+*.zip
+*.csv
 
 # Ignore all generated PDFs by default except the redacted public demos
 *.pdf
-!examples/**/*.pdf
+!examples/INV-2026-DEMO/INV-2026-DEMO.pdf
+!examples/INV-2026-DEMO-PAID/INV-2026-DEMO-PAID.pdf
 
 # OS / editor noise
 .DS_Store

@@ -1,15 +1,42 @@
 """BDT currency formatting and official amount-in-words conversion."""
+
 from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 _ONES = [
-    "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-    "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-    "Seventeen", "Eighteen", "Nineteen",
+    "",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
 ]
 _TENS = [
-    "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
 ]
 
 
@@ -20,6 +47,8 @@ def to_decimal(value: float | str | Decimal, *, field_name: str = "amount") -> D
         raise ValueError(f"Invalid numeric value for '{field_name}': {value!r}") from exc
     if not dec.is_finite():
         raise ValueError(f"Non-finite numeric value for '{field_name}': {value!r}")
+    if abs(dec) >= Decimal(1_000_000_000_000_000):
+        raise ValueError(f"'{field_name}' must be below one quadrillion.")
     return dec.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 

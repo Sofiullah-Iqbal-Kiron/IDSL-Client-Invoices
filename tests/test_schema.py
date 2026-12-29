@@ -1,4 +1,5 @@
 """Tests for client/invoice dataclasses, totals calculation, and validation."""
+
 from __future__ import annotations
 
 import json
@@ -7,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src.schema import ClientProfile, InvoiceItem, InvoiceSpec
+from idsl_invoices.schema import ClientProfile, InvoiceItem, InvoiceSpec
 
 
 def _sample_client() -> ClientProfile:
@@ -69,6 +70,32 @@ def test_safe_filename_sanitizes_slashes() -> None:
         items=(InvoiceItem(title="Item", unit_price=Decimal("100.00")),),
     )
     assert spec.safe_filename == "IDSL-2026-001"
+
+
+def test_paid_receipt_uses_settled_total_in_words(tmp_path: Path) -> None:
+    path = tmp_path / "invoice.json"
+    path.write_text(
+        json.dumps(
+            {
+                "invoiceNumber": "INV-TEST-PAID",
+                "issueDate": "07 Dec 2026",
+                "dueDate": "14 Dec 2026",
+                "client": {"name": "Acme Corp"},
+                "items": [{"title": "Design", "unitPrice": "400.00"}],
+                "discount": "100.00",
+                "discountLabel": "Settlement Discount",
+                "paid": True,
+                "paidAmount": "300.00",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    spec = InvoiceSpec.from_file(path)
+    assert spec.is_paid
+    assert spec.discount_label == "Settlement Discount"
+    assert spec.totals.balance_due == Decimal("0.00")
+    assert spec.totals.amount_in_words == "BDT Three Hundred Only"
 
 
 def test_validation_guards() -> None:

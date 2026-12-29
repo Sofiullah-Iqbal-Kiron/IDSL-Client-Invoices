@@ -1,16 +1,18 @@
 """End-to-end tests for ReportLab A4 PDF rendering and CLI commands."""
+
 from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
 
-from src.cli import main
-from src.config import load_issuer_config
-from src.renderer import render_invoice_pdf
-from src.schema import ClientProfile, InvoiceItem, InvoiceSpec
+from idsl_invoices.cli import main
+from idsl_invoices.config import load_issuer_config
+from idsl_invoices.pdf.renderer import render_invoice_pdf
+from idsl_invoices.schema import ClientProfile, InvoiceItem, InvoiceSpec
 
 
 def _assert_valid_a4_pdf(pdf_path: Path) -> None:
@@ -93,7 +95,9 @@ def test_render_paid_invoice_replaces_stamp(tmp_path: Path) -> None:
     _assert_valid_a4_pdf(out_pdf)
 
 
-def test_cli_demo_builds_unpaid_and_paid(tmp_path: Path) -> None:
+def test_cli_demo_builds_unpaid_and_paid(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    shutil.copytree(Path(__file__).parents[1] / "examples", tmp_path / "examples")
+    monkeypatch.setattr("idsl_invoices.cli.REPO_ROOT", tmp_path)
     out_unpaid = tmp_path / "demo.pdf"
     out_paid = tmp_path / "demo-paid.pdf"
     assert main(["examples/INV-2026-DEMO", "--redacted", "-o", str(out_unpaid)]) == 0

@@ -1,9 +1,9 @@
 [project]
 name = "idsl-client-invoices"
-version = "1.0.0"
-description = "Reusable A4 print-compatible official BDT invoice generator for Isaac Digital Solution Lab (IDSL) built with ReportLab."
+version = "2.0.0"
+description = "Create BDT invoices, track payments and review private costs with an IDSL desktop app and CLI built with PySide6 and ReportLab."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.15"
 license = { file = "LICENSE" }
 authors = [
   { name = "MD. Kazi Iqbal Hossen", email = "mdkaziiqbalhossen.official@gmail.com" },
@@ -12,6 +12,8 @@ dependencies = [
   "reportlab>=4.2.5",
   "svglib>=1.5.1",
   "pillow>=10.4.0",
+  "pyside6-essentials>=6.12.1,<6.13",
+  "pyside6-pdf>=6.12.1,<6.13",
 ]
 
 [dependency-groups]
@@ -20,15 +22,30 @@ dev = [
   "ruff>=0.8.0",
 ]
 
+bundle = ["pyinstaller>=6.20"]
+
 [project.scripts]
-idsl-invoice = "src.cli:main"
+idsl-invoice = "idsl_invoices.cli:main"
+
+[project.gui-scripts]
+idsl-invoices = "idsl_invoices.desktop.app:main"
 
 [build-system]
 requires = ["hatchling>=1.25.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src"]
+packages = ["src/idsl_invoices"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"assets" = "idsl_invoices/resources/assets"
+"config/issuer.public.json" = "idsl_invoices/resources/config/issuer.public.json"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/assets", "/config/issuer.public.json", "/README.md", "/LICENSE"]
+
+[tool.hatch.build]
+exclude = ["**/*.private.json", "**/.env*", "**/*.pdf", "**/outs/**", "**/__pycache__/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -36,3 +53,6 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+"invoices.spec" = ["F821"]  # PyInstaller injects the build objects.

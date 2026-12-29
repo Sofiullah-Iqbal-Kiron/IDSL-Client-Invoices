@@ -1,5 +1,6 @@
 {
   "invoiceNumber": "INV-2026-DEMO-PAID",
+  "redacted": true,
   "issueDate": "07 Dec 2026",
   "dueDate": "14 Dec 2026",
   "paymentTerms": "Net 7",
@@ -11,7 +12,7 @@
   "items": [
     {
       "category": "Cloud Infrastructure",
-      "title": "Production Server, Managed DB & Object Storage — November 2026",
+      "title": "Production Server, Managed DB & Object Storage - November 2026",
       "description": "Monthly cloud application server, managed PostgreSQL instance, automated daily backups, and S3-compatible object storage (01 Nov – 30 Nov 2026).",
       "period": "Nov 2026",
       "quantity": 1,
