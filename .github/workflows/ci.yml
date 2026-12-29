@@ -57,3 +57,38 @@ jobs:
         run: |
           "dist/IDSL Invoices/idsl-invoice" --redacted examples/INV-2026-DEMO -o build/demo.pdf
           test -s build/demo.pdf
+
+      - name: Archive desktop and CLI together
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir packages
+          base="IDSL-Invoices-${RUNNER_OS}-${RUNNER_ARCH}"
+          case "$RUNNER_OS" in
+            Windows)
+              test -s "dist/IDSL Invoices/IDSL Invoices.exe"
+              test -s "dist/IDSL Invoices/idsl-invoice.exe"
+              uv run --no-sync python -c 'import shutil, sys; shutil.make_archive(sys.argv[1], "zip", "dist", "IDSL Invoices")' "packages/$base"
+              ;;
+            macOS)
+              test -x "dist/IDSL Invoices.app/Contents/MacOS/IDSL Invoices"
+              test -x "dist/IDSL Invoices/idsl-invoice"
+              COPYFILE_DISABLE=1 tar -czf "packages/$base.tar.gz" -C dist "IDSL Invoices.app" "IDSL Invoices"
+              ;;
+            Linux)
+              test -x "dist/IDSL Invoices/IDSL Invoices"
+              test -x "dist/IDSL Invoices/idsl-invoice"
+              tar -czf "packages/$base.tar.gz" -C dist "IDSL Invoices"
+              ;;
+            *) exit 1 ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: native-${{ runner.os }}-${{ runner.arch }}
+          path: packages/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
