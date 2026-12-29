@@ -2,16 +2,72 @@
 
 Create, collect and review BDT invoices for Isaac Digital Solution Lab. The PySide6 desktop app and headless CLI use the same client folders, invoice numbers, payment calculations and A4 PDF renderer.
 
+## Download v2.0.0
+
+Each download includes the **desktop app (GUI)** and the **command-line tool (CLI)**. Both run without a separate Python or uv installation.
+
+| Platform | Direct download | Installation |
+| --- | --- | --- |
+| Windows x64 | [Download ZIP](https://github.com/Sofiullah-Iqbal-Kiron/IDSL-Client-Invoices/releases/download/v2.0.0/IDSL-Invoices-v2.0.0-Windows-X64.zip) | [Windows instructions](#windows) |
+| macOS on Apple silicon | [Download TAR.GZ](https://github.com/Sofiullah-Iqbal-Kiron/IDSL-Client-Invoices/releases/download/v2.0.0/IDSL-Invoices-v2.0.0-macOS-ARM64.tar.gz) | [macOS instructions](#macos) |
+| Linux x86-64 | [Download TAR.GZ](https://github.com/Sofiullah-Iqbal-Kiron/IDSL-Client-Invoices/releases/download/v2.0.0/IDSL-Invoices-v2.0.0-Linux-X64.tar.gz) | [Linux instructions](#linux) |
+
+See the [release notes](https://github.com/Sofiullah-Iqbal-Kiron/IDSL-Client-Invoices/releases/tag/v2.0.0) and [SHA-256 checksums](https://github.com/Sofiullah-Iqbal-Kiron/IDSL-Client-Invoices/releases/download/v2.0.0/SHA256SUMS). These builds have no publisher signature or Apple notarization.
+
 ![IDSL dashboard with fictional client records](docs/images/dashboard.png)
 
-## Get started
+## Install the GUI and CLI
 
-**Desktop build**. Open **IDSL Invoices** from the extracted application folder. Keep the executable and `_internal/` together. On macOS, open **IDSL Invoices.app**. On Ubuntu, choose **Settings > Appearance > Add to app menu** for the IDSL launcher.
+Extract the whole archive. Keep the launchers and their `_internal` folder together, even if you use only the CLI. Back up your existing workspace before upgrading.
 
-**Source checkout**. Install [uv](https://docs.astral.sh/uv/), then run these commands in the repository root. The project supports Python 3.11 through 3.14.
+### Windows
+
+Right-click the ZIP, choose **Extract All**, then open the extracted **IDSL Invoices** folder.
+
+- **GUI**. Double-click `IDSL Invoices.exe`.
+- **CLI**. Open PowerShell in that same folder and run the following command.
+
+```powershell
+.\idsl-invoice.exe --help
+```
+
+### macOS
+
+Open Terminal in the folder containing the downloaded archive. These commands install both components under your user account and check the CLI.
+
+```sh
+mkdir -p "$HOME/Applications"
+tar -xzf IDSL-Invoices-v2.0.0-macOS-ARM64.tar.gz -C "$HOME/Applications"
+"$HOME/Applications/IDSL Invoices/idsl-invoice" --help
+```
+
+For the **GUI**, open `~/Applications/IDSL Invoices.app` in Finder. The separate `~/Applications/IDSL Invoices/` folder contains the **CLI** and its runtime.
+
+### Linux
+
+Open a terminal in the download folder. Extract both components and check the CLI.
+
+```sh
+mkdir -p "$HOME/.local/opt"
+tar -xzf IDSL-Invoices-v2.0.0-Linux-X64.tar.gz -C "$HOME/.local/opt"
+"$HOME/.local/opt/IDSL Invoices/idsl-invoice" --help
+```
+
+Launch the **GUI** with the following command. On Ubuntu, choose **Settings > Appearance > Add to app menu** to register the IDSL launcher.
+
+```sh
+"$HOME/.local/opt/IDSL Invoices/IDSL Invoices"
+```
+
+If the GUI reports missing Qt libraries, see the [Linux dependencies](docs/development.md#environment).
+
+### Run from source
+
+Install [uv](https://docs.astral.sh/uv/), then run these commands in the repository root. The project supports Python 3.11 through 3.14. The singular command starts the CLI and the plural command opens the GUI.
 
 ```sh
 uv sync --locked
+uv run idsl-invoice --help
 uv run idsl-invoices
 ```
 
@@ -39,6 +95,8 @@ The checkout uses `outs/` and `config/issuer.private.json` by default. A standal
 See [data handling and reporting issues](SECURITY.md).
 
 ## Automate and contribute
+
+These examples use a source checkout. For a downloaded build, replace `uv run idsl-invoice` with the CLI path shown for your platform.
 
 ```sh
 uv run idsl-invoice --help
